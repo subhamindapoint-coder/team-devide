@@ -575,20 +575,54 @@ function App() {
                   )
                 })()}
                 <div className="teams-section">
-                  <TeamDisplay 
-                    team={team1} 
-                    teamName="Team 1" 
-                    teamColor="#4CAF50" 
-                    captain={showCaptains ? captain1 : null}
-                    shirtColor={team1ShirtColor}
-                  />
-                  <TeamDisplay 
-                    team={team2} 
-                    teamName="Team 2" 
-                    teamColor="#2196F3" 
-                    captain={showCaptains ? captain2 : null}
-                    shirtColor={team2ShirtColor}
-                  />
+                  <div className="team-wrapper">
+                    {team1ShirtColor && (
+                      <div className="shirt-color-display">
+                        <span className="shirt-icon-wrapper">
+                          <span className={`shirt-icon shirt-${team1ShirtColor}`}>
+                            <span className="shirt-emoji">👕</span>
+                          </span>
+                          <span className="shirt-text">
+                            <span className="shirt-label">Shirt:</span>
+                            <strong className={`shirt-color-${team1ShirtColor}`}>
+                              {team1ShirtColor === 'grey' ? 'Grey' : 'White'}
+                            </strong>
+                          </span>
+                        </span>
+                      </div>
+                    )}
+                    <TeamDisplay 
+                      team={team1} 
+                      teamName="Team 1" 
+                      teamColor="#4CAF50" 
+                      captain={showCaptains ? captain1 : null}
+                      shirtColor={null}
+                    />
+                  </div>
+                  <div className="team-wrapper">
+                    {team2ShirtColor && (
+                      <div className="shirt-color-display">
+                        <span className="shirt-icon-wrapper">
+                          <span className={`shirt-icon shirt-${team2ShirtColor}`}>
+                            <span className="shirt-emoji">👕</span>
+                          </span>
+                          <span className="shirt-text">
+                            <span className="shirt-label">Shirt:</span>
+                            <strong className={`shirt-color-${team2ShirtColor}`}>
+                              {team2ShirtColor === 'grey' ? 'Grey' : 'White'}
+                            </strong>
+                          </span>
+                        </span>
+                      </div>
+                    )}
+                    <TeamDisplay 
+                      team={team2} 
+                      teamName="Team 2" 
+                      teamColor="#2196F3" 
+                      captain={showCaptains ? captain2 : null}
+                      shirtColor={null}
+                    />
+                  </div>
                 </div>
                 
                 {/* Step 4 & 5: Captains selection and action buttons */}

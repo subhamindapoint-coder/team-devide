@@ -31,21 +31,6 @@ function TeamDisplay({ team, teamName, teamColor, captain, shirtColor }) {
         <div>
           <h3>{teamName}</h3>
           <span className="team-count">{team.length} {team.length === 1 ? 'player' : 'players'}</span>
-          {shirtColor && (
-            <div className="shirt-color-badge">
-              <span className="shirt-icon-wrapper">
-                <span className={`shirt-icon shirt-${shirtColor}`}>
-                  <span className="shirt-emoji">👕</span>
-                </span>
-                <span className="shirt-text">
-                  <span className="shirt-label">Shirt:</span>
-                  <strong className={`shirt-color-${shirtColor}`}>
-                    {shirtColor === 'grey' ? 'Grey' : 'White'}
-                  </strong>
-                </span>
-              </span>
-            </div>
-          )}
           {captainName && (
             <div className="captain-badge">
               👑 Captain: <strong>{captainName}</strong>

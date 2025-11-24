@@ -103,6 +103,92 @@
   margin: 40px 0;
 }
 
+.team-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shirt-color-display {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+  padding: 12px 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #e0e0e0;
+}
+
+.shirt-color-display .shirt-icon-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shirt-color-display .shirt-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.shirt-color-display .shirt-emoji {
+  font-size: 1.8rem;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  z-index: 1;
+}
+
+.shirt-color-display .shirt-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.shirt-color-display .shirt-label {
+  color: #666;
+}
+
+.shirt-color-display .shirt-color-grey {
+  color: #616161;
+  text-transform: uppercase;
+  font-size: 1rem;
+}
+
+.shirt-color-display .shirt-color-white {
+  color: #424242;
+  text-transform: uppercase;
+  font-size: 1rem;
+}
+
+.shirt-color-display .shirt-grey {
+  background: linear-gradient(135deg, #616161 0%, #757575 50%, #9e9e9e 100%);
+  border: 2px solid #424242;
+  box-shadow: 0 2px 6px rgba(97, 97, 97, 0.4);
+}
+
+.shirt-color-display .shirt-grey .shirt-emoji {
+  filter: brightness(1.2) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+
+.shirt-color-display .shirt-white {
+  background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 50%, #eeeeee 100%);
+  border: 2px solid #bdbdbd;
+  box-shadow: 0 2px 6px rgba(158, 158, 158, 0.3);
+}
+
+.shirt-color-display .shirt-white .shirt-emoji {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
 .action-buttons {
   display: flex;
   gap: 15px;
@@ -895,6 +981,27 @@
     grid-template-columns: 1fr;
     gap: 20px;
     margin: 25px 0;
+  }
+
+  .team-wrapper {
+    gap: 10px;
+  }
+
+  .shirt-color-display {
+    padding: 10px 15px;
+  }
+
+  .shirt-color-display .shirt-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .shirt-color-display .shirt-emoji {
+    font-size: 1.5rem;
+  }
+
+  .shirt-color-display .shirt-text {
+    font-size: 0.85rem;
   }
 
   .balance-indicator {
