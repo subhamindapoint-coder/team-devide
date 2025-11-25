@@ -215,9 +215,16 @@
   box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #ccc;
+  box-shadow: none;
 }
 
 .btn-secondary {
@@ -542,6 +549,12 @@
   font-size: 1.8rem;
 }
 
+.header-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
 .btn-select-all {
   padding: 10px 20px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -557,6 +570,24 @@
 .btn-select-all:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+}
+
+.btn-reset-selection {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-reset-selection:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(255, 152, 0, 0.3);
+  background: linear-gradient(135deg, #f57c00 0%, #ff9800 100%);
 }
 
 .players-confirm-list {
@@ -588,38 +619,74 @@
   box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
 }
 
-.player-confirm-item.selected {
+.player-confirm-item.confirmed {
   border-color: #4CAF50;
   background: #f1f8f4;
   box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
 }
 
-.player-checkbox {
-  display: none;
+.player-confirm-item.not-confirmed {
+  border-color: #e0e0e0;
+  background: #fafafa;
 }
 
-.player-checkbox-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: 2px solid #667eea;
-  border-radius: 4px;
-  background: white;
-  cursor: pointer;
-  transition: all 0.2s ease;
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 30px;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
-.player-checkbox-label:hover {
-  border-color: #764ba2;
-  background: #f5f5f5;
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
 }
 
-.player-checkbox:checked + .player-checkbox-label {
-  background: #4CAF50;
-  border-color: #4CAF50;
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.3s;
+  border-radius: 30px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background-color: #4CAF50;
+  box-shadow: 0 0 8px rgba(76, 175, 80, 0.4);
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+  transform: translateX(30px);
+}
+
+.toggle-switch:hover .toggle-slider {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 8px rgba(102, 126, 234, 0.3);
+}
+
+.toggle-switch input:checked:hover + .toggle-slider {
+  background-color: #45a049;
+  box-shadow: 0 0 12px rgba(76, 175, 80, 0.5);
 }
 
 .checkmark-icon {
@@ -652,8 +719,37 @@
   transform: scale(1.1);
 }
 
-.add-player-section {
+.add-player-button-section {
   margin-top: 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-add-player-toggle {
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.btn-add-player-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.add-player-section {
+  margin-top: 1rem;
   padding: 1rem;
   background: #f9f9f9;
   border-radius: 8px;
@@ -666,13 +762,22 @@
   font-size: 1.2rem;
 }
 
-.captain-preselection-section {
+.captain-selection-card {
   margin-top: 2rem;
-  padding: 1.5rem;
+  padding: 2rem;
   background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
   border-radius: 12px;
   border: 2px solid #ffd700;
   box-shadow: 0 4px 15px rgba(255, 215, 0, 0.2);
+}
+
+.captain-preselection-section {
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
 }
 
 .captain-preselection-section h3 {
@@ -890,9 +995,114 @@
 
 .confirm-actions {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   gap: 15px;
   flex-wrap: wrap;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #e0e0e0;
+}
+
+.create-team-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #e0e0e0;
+}
+
+.btn-back {
+  padding: 12px 30px;
+  background: linear-gradient(135deg, #757575 0%, #616161 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(117, 117, 117, 0.3);
+}
+
+.btn-back:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(117, 117, 117, 0.5);
+  background: linear-gradient(135deg, #616161 0%, #757575 100%);
+}
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.loading-content {
+  background: white;
+  padding: 3rem 4rem;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.magic-spinner {
+  font-size: 4rem;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.2);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.loading-content h3 {
+  margin: 1rem 0 0.5rem 0;
+  color: #333;
+  font-size: 1.8rem;
+}
+
+.loading-content p {
+  margin: 0;
+  color: #666;
+  font-size: 1.1rem;
 }
 
 .btn-confirm-players {
@@ -944,12 +1154,49 @@
   }
 
   .confirm-actions {
-    flex-direction: column;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .confirm-actions .btn-back,
+  .confirm-actions .btn-confirm-players {
+    flex: 1;
+    padding: 12px 20px;
+    font-size: 1rem;
+  }
+
+  .create-team-actions {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .create-team-actions .btn-back,
+  .create-team-actions .btn-primary {
+    flex: 1;
+    padding: 12px 20px;
+    font-size: 1rem;
   }
 
   .btn-confirm-players,
   .btn-secondary {
     width: 100%;
+  }
+
+  .loading-content {
+    padding: 2rem 2rem;
+    margin: 1rem;
+  }
+
+  .magic-spinner {
+    font-size: 3rem;
+  }
+
+  .loading-content h3 {
+    font-size: 1.5rem;
+  }
+
+  .loading-content p {
+    font-size: 1rem;
   }
 }
 
@@ -1083,10 +1330,26 @@
     font-size: 1.4rem;
   }
 
-  .btn-select-all {
+  .header-buttons {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .btn-select-all,
+  .btn-reset-selection {
     width: 100%;
     padding: 10px 15px;
     font-size: 0.9rem;
+  }
+
+  .add-player-button-section {
+    justify-content: flex-end;
+  }
+
+  .btn-add-player-toggle {
+    padding: 10px 20px;
+    font-size: 0.95rem;
   }
 
   .players-confirm-list {
@@ -1114,6 +1377,22 @@
   .player-confirm-item .player-skill-badge {
     font-size: 0.75rem;
     padding: 3px 8px;
+  }
+
+  .toggle-switch {
+    width: 50px;
+    height: 26px;
+  }
+
+  .toggle-slider:before {
+    height: 18px;
+    width: 18px;
+    left: 4px;
+    bottom: 4px;
+  }
+
+  .toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(24px);
   }
 
   .captain-preselection-section {
@@ -1159,13 +1438,13 @@
   }
 
   .confirm-actions {
-    flex-direction: column;
+    flex-direction: row;
     gap: 10px;
   }
 
-  .btn-confirm-players,
-  .btn-secondary {
-    width: 100%;
+  .confirm-actions .btn-back,
+  .confirm-actions .btn-confirm-players {
+    flex: 1;
     padding: 12px 20px;
     font-size: 1rem;
   }

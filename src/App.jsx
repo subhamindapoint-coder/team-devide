@@ -27,6 +27,8 @@ function App() {
   const [team2ShirtColor, setTeam2ShirtColor] = useState(null)
   const [showCreateTeam, setShowCreateTeam] = useState(false)
   const [showAvailability, setShowAvailability] = useState(false)
+  const [playersConfirmed, setPlayersConfirmed] = useState(false) // New state to track if players are confirmed
+  const [showCaptainSelection, setShowCaptainSelection] = useState(false) // Show captain selection after confirm
   const [showTeams, setShowTeams] = useState(false)
   const [showCaptains, setShowCaptains] = useState(false)
   const [showCoinToss, setShowCoinToss] = useState(false)
@@ -34,6 +36,8 @@ function App() {
   const [selectingTeam, setSelectingTeam] = useState(null) // 'team1' or 'team2'
   const [preSelectedCaptain1, setPreSelectedCaptain1] = useState(null)
   const [preSelectedCaptain2, setPreSelectedCaptain2] = useState(null)
+  const [showAddPlayerSection, setShowAddPlayerSection] = useState(false)
+  const [isCreatingTeams, setIsCreatingTeams] = useState(false)
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -115,9 +119,12 @@ function App() {
   const [selectedPlayers, setSelectedPlayers] = useState([])
 
   const handleCreateTeamClick = () => {
-    // Initialize all players as selected by default
+    // Initialize all players as confirmed by default
     setSelectedPlayers(allPlayers.map((_, index) => index))
     setShowAvailability(true)
+    setPlayersConfirmed(false)
+    setShowCaptainSelection(false)
+    setShowAddPlayerSection(false)
   }
 
   const handleTogglePlayerSelection = (index) => {
@@ -162,52 +169,63 @@ function App() {
     )
 
     // Divide into balanced teams based on skill levels
-    const { team1: newTeam1, team2: newTeam2 } = divideIntoBalancedTeams(playersWithSkill)
+    // Pass captains to ensure they're in different teams
+    const { team1: newTeam1, team2: newTeam2 } = divideIntoBalancedTeams(
+      playersWithSkill, 
+      preSelectedCap1, 
+      preSelectedCap2
+    )
 
     // Assign captains - use preselected if available, otherwise random
     let newCaptain1, newCaptain2
     
-    if (preSelectedCap1) {
-      // Find preselected captain in team1 or team2
+    if (preSelectedCap1 && preSelectedCap2) {
+      // Both captains preselected - they're already in different teams
       const cap1Name = typeof preSelectedCap1 === 'string' ? preSelectedCap1 : preSelectedCap1.name
-      const inTeam1 = newTeam1.some(p => {
-        const pName = typeof p === 'string' ? p : p.name
-        return pName === cap1Name
-      })
-      const inTeam2 = newTeam2.some(p => {
+      const cap2Name = typeof preSelectedCap2 === 'string' ? preSelectedCap2 : preSelectedCap2.name
+      
+      // Find which team each captain is in
+      const cap1InTeam1 = newTeam1.some(p => {
         const pName = typeof p === 'string' ? p : p.name
         return pName === cap1Name
       })
       
-      if (inTeam1) {
+      if (cap1InTeam1) {
         newCaptain1 = preSelectedCap1
-        // If captain 2 is also preselected and in team2, use it, otherwise random
-        if (preSelectedCap2) {
-          const cap2Name = typeof preSelectedCap2 === 'string' ? preSelectedCap2 : preSelectedCap2.name
-          const cap2InTeam2 = newTeam2.some(p => {
-            const pName = typeof p === 'string' ? p : p.name
-            return pName === cap2Name
-          })
-          newCaptain2 = cap2InTeam2 ? preSelectedCap2 : selectRandomCaptain(newTeam2)
-        } else {
-          newCaptain2 = selectRandomCaptain(newTeam2)
-        }
-      } else if (inTeam2) {
-        newCaptain2 = preSelectedCap1
-        // If captain 2 is also preselected and in team1, use it, otherwise random
-        if (preSelectedCap2) {
-          const cap2Name = typeof preSelectedCap2 === 'string' ? preSelectedCap2 : preSelectedCap2.name
-          const cap2InTeam1 = newTeam1.some(p => {
-            const pName = typeof p === 'string' ? p : p.name
-            return pName === cap2Name
-          })
-          newCaptain1 = cap2InTeam1 ? preSelectedCap2 : selectRandomCaptain(newTeam1)
-        } else {
-          newCaptain1 = selectRandomCaptain(newTeam1)
-        }
+        newCaptain2 = preSelectedCap2
       } else {
-        // Preselected captain not in any team (shouldn't happen), use random
+        // cap1 is in team2, cap2 is in team1
+        newCaptain1 = preSelectedCap2
+        newCaptain2 = preSelectedCap1
+      }
+    } else if (preSelectedCap1) {
+      // Only captain 1 preselected
+      const cap1Name = typeof preSelectedCap1 === 'string' ? preSelectedCap1 : preSelectedCap1.name
+      const cap1InTeam1 = newTeam1.some(p => {
+        const pName = typeof p === 'string' ? p : p.name
+        return pName === cap1Name
+      })
+      
+      if (cap1InTeam1) {
+        newCaptain1 = preSelectedCap1
+        newCaptain2 = selectRandomCaptain(newTeam2)
+      } else {
+        newCaptain2 = preSelectedCap1
         newCaptain1 = selectRandomCaptain(newTeam1)
+      }
+    } else if (preSelectedCap2) {
+      // Only captain 2 preselected
+      const cap2Name = typeof preSelectedCap2 === 'string' ? preSelectedCap2 : preSelectedCap2.name
+      const cap2InTeam2 = newTeam2.some(p => {
+        const pName = typeof p === 'string' ? p : p.name
+        return pName === cap2Name
+      })
+      
+      if (cap2InTeam2) {
+        newCaptain2 = preSelectedCap2
+        newCaptain1 = selectRandomCaptain(newTeam1)
+      } else {
+        newCaptain1 = preSelectedCap2
         newCaptain2 = selectRandomCaptain(newTeam2)
       }
     } else {
@@ -230,6 +248,8 @@ function App() {
     setTeam1ShirtColor(newTeam1Shirt)
     setTeam2ShirtColor(newTeam2Shirt)
     setShowAvailability(false)
+    setPlayersConfirmed(false)
+    setShowCaptainSelection(false)
     setShowTeams(true)
     setShowCaptains(true)
     setShowCoinToss(true) // Show coin toss after teams and captains are set
@@ -293,13 +313,13 @@ function App() {
 
         {!tournamentStarted ? (
           <>
-            {/* Coin Toss - Always visible */}
-            {showCoinToss && (
+            {/* Coin Toss - Show only after teams are created */}
+            {showTeams && showCoinToss && (
               <CoinToss />
             )}
 
-            {/* Step 1: Create Team Button */}
-            {!showAvailability && !showTeams && (
+            {/* Step 1: Create Team Button - Only show when no teams created */}
+            {!showTeams && !showAvailability && (
               <div className="create-team-section">
                 <button className="btn btn-create-team" onClick={handleCreateTeamClick}>
                   🏆 Create Teams
@@ -308,23 +328,37 @@ function App() {
               </div>
             )}
 
-            {/* Step 2: Show All Players List with Checkboxes and Confirm Button */}
-            {showAvailability && (
+            {/* Step 2: Show All Players List with Toggle Buttons and Confirm Button */}
+            {showAvailability && !playersConfirmed && (
               <div className="players-confirm-section">
                 <div className="players-confirm-header">
-                  <h2>Select Players ({selectedPlayers.length} of {allPlayers.length} selected)</h2>
-                  <button 
-                    className="btn-select-all"
-                    onClick={handleSelectAll}
-                  >
-                    {selectedPlayers.length === allPlayers.length ? 'Deselect All' : 'Select All'}
-                  </button>
+                  <h2>Confirm Players ({selectedPlayers.length} of {allPlayers.length} confirmed)</h2>
+                  <div className="header-buttons">
+                    <button 
+                      className="btn-select-all"
+                      onClick={handleSelectAll}
+                    >
+                      {selectedPlayers.length === allPlayers.length ? 'Deselect All' : 'Select All'}
+                    </button>
+                    {selectedPlayers.length < allPlayers.length && (
+                      <button 
+                        className="btn-reset-selection"
+                        onClick={() => {
+                          // Reset to default: select all players
+                          setSelectedPlayers(allPlayers.map((_, index) => index))
+                        }}
+                        title="Reset to default selection (all players)"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="players-confirm-list">
                   {allPlayers.map((player, index) => {
                     const playerName = typeof player === 'string' ? player : player.name
                     const skillLevel = typeof player === 'string' ? 'medium' : (player.skillLevel || 'medium')
-                    const isSelected = selectedPlayers.includes(index)
+                    const isConfirmed = selectedPlayers.includes(index)
                     const skillLabels = {
                       'high': '⭐ High',
                       'medium': '⚡ Medium',
@@ -339,18 +373,8 @@ function App() {
                     return (
                       <div 
                         key={index} 
-                        className={`player-confirm-item ${isSelected ? 'selected' : ''}`}
+                        className={`player-confirm-item ${isConfirmed ? 'confirmed' : 'not-confirmed'}`}
                       >
-                        <input
-                          type="checkbox"
-                          id={`player-checkbox-${index}`}
-                          checked={isSelected}
-                          onChange={() => handleTogglePlayerSelection(index)}
-                          className="player-checkbox"
-                        />
-                        <label htmlFor={`player-checkbox-${index}`} className="player-checkbox-label">
-                          <span className="checkmark-icon">{isSelected ? '✓' : ''}</span>
-                        </label>
                         <span className="player-number">{index + 1}</span>
                         <span className="player-name">{playerName}</span>
                         <span 
@@ -363,22 +387,101 @@ function App() {
                         >
                           {skillLabels[skillLevel]}
                         </span>
-                        <button
-                          className="btn-remove-player"
-                          onClick={() => handleRemovePlayer(index)}
-                          title={`Remove ${playerName}`}
-                        >
-                          ×
-                        </button>
+                        <label className="toggle-switch">
+                          <input
+                            type="checkbox"
+                            checked={isConfirmed}
+                            onChange={() => handleTogglePlayerSelection(index)}
+                          />
+                          <span className="toggle-slider"></span>
+                        </label>
                       </div>
                     )
                   })}
                 </div>
 
-                {/* Captain Selection Section - Above Add Player */}
+                <div className="add-player-button-section">
+                  <button 
+                    className="btn btn-add-player-toggle"
+                    onClick={() => setShowAddPlayerSection(!showAddPlayerSection)}
+                    title={showAddPlayerSection ? 'Hide Add Player' : 'Add Player'}
+                  >
+                    {showAddPlayerSection ? '▼ Hide' : '+ Add Player'}
+                  </button>
+                </div>
+
+                {showAddPlayerSection && (
+                  <div className="add-player-section">
+                    <h3>Add New Player</h3>
+                    <PlayerInput 
+                      onSubmit={(playerList) => {
+                        // Get only the newly added players
+                        const currentPlayerNames = allPlayers.map(p => 
+                          typeof p === 'string' ? p : p.name
+                        )
+                        const newPlayers = playerList.filter(p => {
+                          const playerName = typeof p === 'string' ? p : p.name
+                          return !currentPlayerNames.includes(playerName)
+                        })
+                        
+                        if (newPlayers.length > 0) {
+                          const convertedNewPlayers = newPlayers.map(p => 
+                            typeof p === 'string' ? { name: p, skillLevel: 'medium' } : p
+                          )
+                          const updatedPlayers = [...allPlayers, ...convertedNewPlayers]
+                          setAllPlayers(updatedPlayers)
+                          // Auto-confirm newly added players
+                          const newIndices = convertedNewPlayers.map((_, idx) => 
+                            allPlayers.length + idx
+                          )
+                          setSelectedPlayers(prev => [...prev, ...newIndices])
+                        }
+                        setShowAddPlayerSection(false)
+                      }}
+                      showOnlyAddButton={true}
+                    />
+                  </div>
+                )}
+
+                <div className="confirm-actions">
+                  <button 
+                    className="btn btn-back"
+                    onClick={() => {
+                      setShowAvailability(false)
+                      setSelectedPlayers([])
+                      setPlayersConfirmed(false)
+                      setShowCaptainSelection(false)
+                      setPreSelectedCaptain1(null)
+                      setPreSelectedCaptain2(null)
+                      setShowAddPlayerSection(false)
+                    }}
+                  >
+                    ← Back
+                  </button>
+                  <button 
+                    className="btn btn-confirm-players"
+                    onClick={() => {
+                      if (selectedPlayers.length < 2) {
+                        alert('Please confirm at least 2 players')
+                        return
+                      }
+                      setPlayersConfirmed(true)
+                      setShowCaptainSelection(true)
+                    }}
+                    disabled={selectedPlayers.length < 2}
+                  >
+                    Confirm
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Step 3: Captain Selection - Show only after players are confirmed */}
+            {showAvailability && playersConfirmed && showCaptainSelection && (
+              <div className="captain-selection-card">
                 <div className="captain-preselection-section">
-                  <h3>Select Captains (Optional)</h3>
-                  <p className="captain-preselection-info">Choose captains from selected players. They will be assigned to teams after division.</p>
+                  <h3>Select Captains</h3>
+                  <p className="captain-preselection-info">Choose captains from confirmed players. They will be assigned to teams after division. If not selected, captains will be randomly chosen.</p>
                   <div className="captain-preselection-buttons">
                     <div className="captain-select-wrapper">
                       <button 
@@ -394,7 +497,7 @@ function App() {
                       >
                         {preSelectedCaptain1 
                           ? `Captain 1: ${typeof preSelectedCaptain1 === 'string' ? preSelectedCaptain1 : preSelectedCaptain1.name}` 
-                          : 'Select Captain 1'}
+                          : 'Captain 1'}
                         <span className="dropdown-arrow">▼</span>
                       </button>
                       {selectingTeam === 'preselect1' && (
@@ -408,6 +511,14 @@ function App() {
                               (typeof preSelectedCaptain1 === 'string' 
                                 ? preSelectedCaptain1 
                                 : preSelectedCaptain1.name) === playerName
+                            
+                            // Exclude captain 2 if already selected
+                            const isCaptain2 = preSelectedCaptain2 && 
+                              (typeof preSelectedCaptain2 === 'string' 
+                                ? preSelectedCaptain2 
+                                : preSelectedCaptain2.name) === playerName
+                            
+                            if (isCaptain2) return null
                             
                             return (
                               <button
@@ -441,7 +552,7 @@ function App() {
                       >
                         {preSelectedCaptain2 
                           ? `Captain 2: ${typeof preSelectedCaptain2 === 'string' ? preSelectedCaptain2 : preSelectedCaptain2.name}` 
-                          : 'Select Captain 2'}
+                          : 'Captain 2'}
                         <span className="dropdown-arrow">▼</span>
                       </button>
                       {selectingTeam === 'preselect2' && (
@@ -455,6 +566,14 @@ function App() {
                               (typeof preSelectedCaptain2 === 'string' 
                                 ? preSelectedCaptain2 
                                 : preSelectedCaptain2.name) === playerName
+                            
+                            // Exclude captain 1 if already selected
+                            const isCaptain1 = preSelectedCaptain1 && 
+                              (typeof preSelectedCaptain1 === 'string' 
+                                ? preSelectedCaptain1 
+                                : preSelectedCaptain1.name) === playerName
+                            
+                            if (isCaptain1) return null
                             
                             return (
                               <button
@@ -500,59 +619,43 @@ function App() {
                   </div>
                 </div>
 
-                <div className="add-player-section">
-                  <h3>Add New Player</h3>
-                  <PlayerInput 
-                    onSubmit={(playerList) => {
-                      // Get only the newly added players
-                      const currentPlayerNames = allPlayers.map(p => 
-                        typeof p === 'string' ? p : p.name
-                      )
-                      const newPlayers = playerList.filter(p => {
-                        const playerName = typeof p === 'string' ? p : p.name
-                        return !currentPlayerNames.includes(playerName)
-                      })
-                      
-                      if (newPlayers.length > 0) {
-                        const convertedNewPlayers = newPlayers.map(p => 
-                          typeof p === 'string' ? { name: p, skillLevel: 'medium' } : p
-                        )
-                        const updatedPlayers = [...allPlayers, ...convertedNewPlayers]
-                        setAllPlayers(updatedPlayers)
-                        // Auto-select newly added players
-                        const newIndices = convertedNewPlayers.map((_, idx) => 
-                          allPlayers.length + idx
-                        )
-                        setSelectedPlayers(prev => [...prev, ...newIndices])
-                      }
+                {/* Step 4: Confirm Button */}
+                <div className="create-team-actions">
+                  <button 
+                    className="btn btn-back"
+                    onClick={() => {
+                      setPlayersConfirmed(false)
+                      setShowCaptainSelection(false)
                     }}
-                    showOnlyAddButton={true}
-                  />
+                  >
+                    ← Back
+                  </button>
+                  <button 
+                    className="btn btn-primary"
+                    onClick={() => {
+                      setIsCreatingTeams(true)
+                      setTimeout(() => {
+                        const confirmedPlayers = selectedPlayers.map(index => allPlayers[index])
+                        handleAvailabilityConfirm(confirmedPlayers, preSelectedCaptain1, preSelectedCaptain2)
+                        setIsCreatingTeams(false)
+                      }, 2000)
+                    }}
+                    disabled={isCreatingTeams || (!preSelectedCaptain1 && !preSelectedCaptain2)}
+                  >
+                    Confirm
+                  </button>
                 </div>
 
-                <div className="confirm-actions">
-                  <button 
-                    className="btn btn-confirm-players"
-                    onClick={() => {
-                      const confirmedPlayers = selectedPlayers.map(index => allPlayers[index])
-                      handleAvailabilityConfirm(confirmedPlayers, preSelectedCaptain1, preSelectedCaptain2)
-                    }}
-                    disabled={selectedPlayers.length < 2}
-                  >
-                    ✓ Confirm & Create Teams ({selectedPlayers.length} players)
-                  </button>
-                  <button 
-                    className="btn btn-secondary"
-                    onClick={() => {
-                      setShowAvailability(false)
-                      setSelectedPlayers([])
-                      setPreSelectedCaptain1(null)
-                      setPreSelectedCaptain2(null)
-                    }}
-                  >
-                    Cancel
-                  </button>
-                </div>
+                {/* Loading Animation Overlay */}
+                {isCreatingTeams && (
+                  <div className="loading-overlay">
+                    <div className="loading-content">
+                      <div className="magic-spinner">✨</div>
+                      <h3>Creating Teams...</h3>
+                      <p>Waiting for magic ✨</p>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -666,9 +769,6 @@ function App() {
                       </div>
                     ) : (
                       <div className="action-buttons">
-                        <button className="btn btn-primary" onClick={startTournament}>
-                          Start Tournament Campaign
-                        </button>
                         <button className="btn btn-secondary" onClick={() => {
                           setTeam1([])
                           setTeam2([])
@@ -687,17 +787,6 @@ function App() {
                           })
                         }}>
                           Reset Teams
-                        </button>
-                        <button 
-                          className="btn btn-captain" 
-                          onClick={() => {
-                            const newCaptain1 = selectRandomCaptain(team1)
-                            const newCaptain2 = selectRandomCaptain(team2)
-                            setCaptain1(newCaptain1)
-                            setCaptain2(newCaptain2)
-                          }}
-                        >
-                          🎲 Reselect Captains
                         </button>
                       </div>
                     )}
@@ -730,6 +819,15 @@ function App() {
                                   ? (selectingTeam === 'preselect1' ? preSelectedCaptain1 : preSelectedCaptain2) 
                                   : (selectingTeam === 'preselect1' ? preSelectedCaptain1 : preSelectedCaptain2).name) === playerName
                               
+                              // Exclude the other captain
+                              const otherCaptain = selectingTeam === 'preselect1' ? preSelectedCaptain2 : preSelectedCaptain1
+                              const isOtherCaptain = otherCaptain && 
+                                (typeof otherCaptain === 'string' 
+                                  ? otherCaptain 
+                                  : otherCaptain.name) === playerName
+                              
+                              if (isOtherCaptain) return null
+                              
                               return (
                                 <button
                                   key={playerIndex}
@@ -758,6 +856,15 @@ function App() {
                                 (typeof (selectingTeam === 'team1' ? captain1 : captain2) === 'string' 
                                   ? (selectingTeam === 'team1' ? captain1 : captain2) 
                                   : (selectingTeam === 'team1' ? captain1 : captain2).name) === playerName
+                              
+                              // Exclude the other team's captain
+                              const otherTeamCaptain = selectingTeam === 'team1' ? captain2 : captain1
+                              const isOtherTeamCaptain = otherTeamCaptain && 
+                                (typeof otherTeamCaptain === 'string' 
+                                  ? otherTeamCaptain 
+                                  : otherTeamCaptain.name) === playerName
+                              
+                              if (isOtherTeamCaptain) return null
                               
                               return (
                                 <button
@@ -796,7 +903,7 @@ function App() {
             )}
 
             {/* Player Management Section - Only show when not in team creation flow */}
-            {!showAvailability && !showTeams && (
+            {/* {!showAvailability && !showTeams && (
               <div className="player-management-section">
                 <PlayerInput onSubmit={(playerList) => {
                   const convertedPlayers = playerList.map(p => 
@@ -805,7 +912,7 @@ function App() {
                   setAllPlayers(convertedPlayers)
                 }} />
               </div>
-            )}
+            )} */}
           </>
         ) : (
           <>

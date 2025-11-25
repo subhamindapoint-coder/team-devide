@@ -28,22 +28,23 @@ export const MESSAGES = {
  * Default players list - always loaded
  */
 export const DEFAULT_PLAYERS = [
-  // Team A
-  { name: 'Maulin', skillLevel: 'high' },
-  { name: 'Hiren', skillLevel: 'medium' },
-  { name: 'Yagnesh', skillLevel: 'high' },
-  { name: 'Kunjan', skillLevel: 'high' },
-  { name: 'Kunj', skillLevel: 'medium' },
-  { name: 'Dhrumil', skillLevel: 'medium' },
-  { name: 'Viral', skillLevel: 'medium' },
+  // Low skill
   { name: 'Shubham', skillLevel: 'low' },
-  // Team B
+  { name: 'Hiren', skillLevel: 'low' },
+  { name: 'dhrumil', skillLevel: 'low' },
+  { name: 'Nand', skillLevel: 'low' },
+  // Medium skill
   { name: 'Jigar', skillLevel: 'medium' },
+  { name: 'kunjan', skillLevel: 'medium' },
+  { name: 'viral', skillLevel: 'medium' },
+  { name: 'dhaval', skillLevel: 'medium' },
+  // High skill
+  { name: 'maulin', skillLevel: 'high' },
   { name: 'Rajan', skillLevel: 'high' },
   { name: 'Mehul', skillLevel: 'high' },
-  { name: 'Dhaval', skillLevel: 'medium' },
-  { name: 'Krupesh', skillLevel: 'high' },
-  { name: 'Nand', skillLevel: 'medium' },
-  { name: 'Kathan', skillLevel: 'low' },
+  { name: 'Yagnesh', skillLevel: 'high' },
+  { name: 'krupesh', skillLevel: 'high' },
+  { name: 'Kunj', skillLevel: 'high' },
+  { name: 'kathan', skillLevel: 'high' },
 ]
 
